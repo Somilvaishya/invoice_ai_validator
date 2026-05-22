@@ -1,0 +1,150 @@
+[
+ {
+  "doctype": "Workflow",
+  "name": "Purchase Invoice AI Approval",
+  "workflow_name": "Purchase Invoice AI Approval",
+  "document_type": "Purchase Invoice",
+  "workflow_state_field": "workflow_state",
+  "is_active": 1,
+  "override_status": 0,
+  "states": [
+   {
+    "state": "Draft",
+    "doc_status": "0",
+    "allow_edit": "Accounts User"
+   },
+   {
+    "state": "AI Validation Running",
+    "doc_status": "0",
+    "allow_edit": "System Manager"
+   },
+   {
+    "state": "Pending Higher Authority Approval",
+    "doc_status": "0",
+    "allow_edit": "Accounts Manager"
+   },
+   {
+    "state": "Submitted",
+    "doc_status": "1",
+    "allow_edit": "System Manager"
+   },
+   {
+    "state": "Rejected by AI",
+    "doc_status": "0",
+    "allow_edit": "Accounts User"
+   },
+   {
+    "state": "Rejected by Authority",
+    "doc_status": "0",
+    "allow_edit": "Accounts User"
+   }
+  ],
+  "transitions": [
+   {
+    "state": "Draft",
+    "action": "Submit",
+    "next_state": "AI Validation Running",
+    "allowed": "Accounts User",
+    "allow_self_approval": 1
+   },
+   {
+    "state": "Draft",
+    "action": "Submit",
+    "next_state": "AI Validation Running",
+    "allowed": "Accounts Manager",
+    "allow_self_approval": 1
+   },
+   {
+    "state": "Draft",
+    "action": "Submit",
+    "next_state": "AI Validation Running",
+    "allowed": "System Manager",
+    "allow_self_approval": 1
+   },
+   {
+    "state": "AI Validation Running",
+    "action": "AUTO_APPROVE",
+    "next_state": "Submitted",
+    "allowed": "System Manager",
+    "allow_self_approval": 1
+   },
+   {
+    "state": "AI Validation Running",
+    "action": "AUTO_APPROVE",
+    "next_state": "Submitted",
+    "allowed": "Accounts Manager",
+    "allow_self_approval": 1
+   },
+   {
+    "state": "AI Validation Running",
+    "action": "NEEDS_APPROVAL",
+    "next_state": "Pending Higher Authority Approval",
+    "allowed": "System Manager",
+    "allow_self_approval": 1
+   },
+   {
+    "state": "AI Validation Running",
+    "action": "NEEDS_APPROVAL",
+    "next_state": "Pending Higher Authority Approval",
+    "allowed": "Accounts Manager",
+    "allow_self_approval": 1
+   },
+   {
+    "state": "AI Validation Running",
+    "action": "REJECT",
+    "next_state": "Rejected by AI",
+    "allowed": "System Manager",
+    "allow_self_approval": 1
+   },
+   {
+    "state": "AI Validation Running",
+    "action": "REJECT",
+    "next_state": "Rejected by AI",
+    "allowed": "Accounts Manager",
+    "allow_self_approval": 1
+   },
+   {
+    "state": "Pending Higher Authority Approval",
+    "action": "Approve",
+    "next_state": "Submitted",
+    "allowed": "Accounts Manager",
+    "allow_self_approval": 1
+   },
+   {
+    "state": "Pending Higher Authority Approval",
+    "action": "Reject",
+    "next_state": "Rejected by Authority",
+    "allowed": "Accounts Manager",
+    "allow_self_approval": 1
+   },
+   {
+    "state": "Rejected by AI",
+    "action": "Revise",
+    "next_state": "Draft",
+    "allowed": "Accounts User",
+    "allow_self_approval": 1
+   },
+   {
+    "state": "Rejected by AI",
+    "action": "Revise",
+    "next_state": "Draft",
+    "allowed": "Accounts Manager",
+    "allow_self_approval": 1
+   },
+   {
+    "state": "Rejected by Authority",
+    "action": "Revise",
+    "next_state": "Draft",
+    "allowed": "Accounts User",
+    "allow_self_approval": 1
+   },
+   {
+    "state": "Rejected by Authority",
+    "action": "Revise",
+    "next_state": "Draft",
+    "allowed": "Accounts Manager",
+    "allow_self_approval": 1
+   }
+  ]
+ }
+]

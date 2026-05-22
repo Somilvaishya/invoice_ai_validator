@@ -1,0 +1,87 @@
+{
+ "doctype": "DocType",
+ "name": "AI Invoice Validation Log",
+ "module": "Invoice Monitoring AI",
+ "engine": "InnoDB",
+ "autoname": "hash",
+ "fields": [
+  {
+   "fieldname": "purchase_invoice",
+   "fieldtype": "Link",
+   "label": "Purchase Invoice",
+   "options": "Purchase Invoice",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "match_score",
+   "fieldtype": "Float",
+   "label": "Match Score",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "validation_status",
+   "fieldtype": "Select",
+   "label": "Validation Status",
+   "options": "AUTO_APPROVE\nNEEDS_APPROVAL\nREJECT",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "discrepancy_summary",
+   "fieldtype": "Long Text",
+   "label": "Discrepancy Summary"
+  },
+  {
+   "fieldname": "field_results",
+   "fieldtype": "Long Text",
+   "label": "Field Results (JSON)"
+  },
+  {
+   "fieldname": "risk_level",
+   "fieldtype": "Select",
+   "label": "Risk Level",
+   "options": "LOW\nMEDIUM\nHIGH",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "validated_on",
+   "fieldtype": "Datetime",
+   "label": "Validated On",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "validated_by",
+   "fieldtype": "Data",
+   "label": "Validated By",
+   "in_list_view": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "report": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "report": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "export": 1,
+   "report": 1
+  }
+ ]
+}
