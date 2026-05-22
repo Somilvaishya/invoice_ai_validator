@@ -2,10 +2,10 @@
 import frappe
 from frappe import _
 import json
-from invoice_ai_validator.services.claude_service import (
-    extract_invoice_data_from_attachment,
+from invoice_ai_validator.services.ai_service import (
+    extract_invoice_attachment,
     build_erp_invoice_json,
-    call_claude_validation
+    call_ai_validation
 )
 
 
@@ -21,7 +21,7 @@ def validate_purchase_invoice(doc, method=None):
 
     # Extract attached supplier invoice
     try:
-        base64_data, media_type = extract_invoice_data_from_attachment(doc.name)
+        base64_data, media_type, file_bytes = extract_invoice_attachment(doc.name)
     except Exception as e:
         frappe.log_error(
             message=f"Attachment extraction failed: {str(e)}",
@@ -36,7 +36,7 @@ def validate_purchase_invoice(doc, method=None):
     erp_json = build_erp_invoice_json(doc)
 
     # Invoke Claude Sonnet model for validation
-    result = call_claude_validation(base64_data, media_type, erp_json)
+    result = call_ai_validation(base64_data, media_type, erp_json, file_bytes)
 
     # Extract score, status, and summary
     score = result.get("match_score", 0.0)
@@ -163,16 +163,23 @@ def submit_for_approval(doc, result):
         )
 
         if recipients:
-            frappe.sendmail(
-                recipients=recipients,
-                subject=_(f"Purchase Invoice {doc.name} Requires AI Validation Approval"),
-                message=_(
-                    "Purchase Invoice <b>{0}</b> requires your review and approval.<br><br>"
-                    "<b>AI Match Score:</b> {1}%<br>"
-                    "<b>Discrepancies:</b> {2}<br><br>"
-                    "Please review the document and proceed with manual validation."
-                ).format(doc.name, score, summary)
-            )
+            from frappe.utils import validate_email_address
+            valid_recipients = []
+            for r in recipients:
+                if r and "@" in r and validate_email_address(r, throw=False):
+                    valid_recipients.append(r)
+
+            if valid_recipients:
+                frappe.sendmail(
+                    recipients=valid_recipients,
+                    subject=_(f"Purchase Invoice {doc.name} Requires AI Validation Approval"),
+                    message=_(
+                        "Purchase Invoice <b>{0}</b> requires your review and approval.<br><br>"
+                        "<b>AI Match Score:</b> {1}%<br>"
+                        "<b>Discrepancies:</b> {2}<br><br>"
+                        "Please review the document and proceed with manual validation."
+                    ).format(doc.name, score, summary)
+                )
 
 
 def create_workflow_states():
