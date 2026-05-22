@@ -83,56 +83,55 @@ def validate_purchase_invoice(doc, method=None):
 
 
 def handle_validation_result(doc, result):
-    """
-    Processes the validation status, showing notifications or blocking submission.
-    """
+    score = result.get("match_score", 0)
     status = result.get("validation_status")
-    score = result.get("match_score", 0.0)
     summary = result.get("discrepancy_summary", "")
 
     if status == "AUTO_APPROVE":
-        # Allow submission, show success message
+        # Just allow submit to continue — do nothing, no workflow change needed
         frappe.msgprint(
-            _("✅ AI Validation Passed (Score: {0}%). Invoice submitted successfully.").format(score),
-            indicator="green",
-            alert=True
+            f"✅ AI Validation Passed! Match Score: {score}%. Invoice will be submitted.",
+            title="AI Validation Success",
+            indicator="green"
         )
+        # Let the submit continue normally
 
     elif status == "NEEDS_APPROVAL":
-        # Create ToDo and send emails
-        submit_for_approval(doc, result)
-        
-        # Commit to save all fields/logs/ToDo before raising validation error
-        frappe.db.commit()
+        # Update workflow state in DB directly to bypass TimestampMismatchError on submit block
+        frappe.db.set_value("Purchase Invoice", doc.name, "workflow_state", "Pending Higher Authority Approval", update_modified=True)
+        doc.workflow_state = "Pending Higher Authority Approval"
 
-        # Cancel the submit
-        frappe.throw(
-            _("⚠️ AI Score: {0}%. Discrepancies found. Sent for higher authority approval. Discrepancies: {1}").format(
-                score, summary
-            ),
-            frappe.ValidationError
-        )
+        # Create ToDo for Accounts Manager
+        submit_for_approval(doc, score, summary)
 
-    else:  # REJECT
-        # Commit to save all fields/logs before raising validation error
+        # Commit to persist workflow state and ToDo before raising validation error
         frappe.db.commit()
 
         # Block the submit
         frappe.throw(
-            _("❌ AI Validation Failed (Score: {0}%). Submit blocked. Reason: {1}. Please correct the Purchase Invoice and reattach the correct supplier invoice.").format(
-                score, summary
-            ),
+            f"⚠️ AI Match Score: {score}%. Discrepancies found.\n\n{summary}\n\nInvoice has been sent for higher authority approval.",
+            frappe.ValidationError
+        )
+
+    elif status == "REJECT":
+        # Update workflow state in DB directly to bypass TimestampMismatchError on submit block
+        frappe.db.set_value("Purchase Invoice", doc.name, "workflow_state", "Rejected by AI", update_modified=True)
+        doc.workflow_state = "Rejected by AI"
+
+        # Commit to persist workflow state before raising validation error
+        frappe.db.commit()
+
+        # Block the submit completely
+        frappe.throw(
+            f"❌ AI Validation Failed! Match Score: {score}%.\n\nReason: {summary}\n\nPlease correct the Purchase Invoice and re-attach the correct supplier invoice.",
             frappe.ValidationError
         )
 
 
-def submit_for_approval(doc, result):
+def submit_for_approval(doc, score, summary):
     """
     Creates a high priority ToDo and emails Accounts Manager users.
     """
-    score = result.get("match_score", 0.0)
-    summary = result.get("discrepancy_summary", "")
-
     # Create ToDo for Accounts Manager role
     todo = frappe.get_doc({
         "doctype": "ToDo",

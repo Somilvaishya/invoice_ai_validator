@@ -14,11 +14,6 @@
     "allow_edit": "Accounts User"
    },
    {
-    "state": "AI Validation Running",
-    "doc_status": "0",
-    "allow_edit": "System Manager"
-   },
-   {
     "state": "Pending Higher Authority Approval",
     "doc_status": "0",
     "allow_edit": "Accounts Manager"
@@ -43,63 +38,14 @@
    {
     "state": "Draft",
     "action": "Submit",
-    "next_state": "AI Validation Running",
+    "next_state": "Submitted",
     "allowed": "Accounts User",
     "allow_self_approval": 1
    },
    {
     "state": "Draft",
     "action": "Submit",
-    "next_state": "AI Validation Running",
-    "allowed": "Accounts Manager",
-    "allow_self_approval": 1
-   },
-   {
-    "state": "Draft",
-    "action": "Submit",
-    "next_state": "AI Validation Running",
-    "allowed": "System Manager",
-    "allow_self_approval": 1
-   },
-   {
-    "state": "AI Validation Running",
-    "action": "AUTO_APPROVE",
     "next_state": "Submitted",
-    "allowed": "System Manager",
-    "allow_self_approval": 1
-   },
-   {
-    "state": "AI Validation Running",
-    "action": "AUTO_APPROVE",
-    "next_state": "Submitted",
-    "allowed": "Accounts Manager",
-    "allow_self_approval": 1
-   },
-   {
-    "state": "AI Validation Running",
-    "action": "NEEDS_APPROVAL",
-    "next_state": "Pending Higher Authority Approval",
-    "allowed": "System Manager",
-    "allow_self_approval": 1
-   },
-   {
-    "state": "AI Validation Running",
-    "action": "NEEDS_APPROVAL",
-    "next_state": "Pending Higher Authority Approval",
-    "allowed": "Accounts Manager",
-    "allow_self_approval": 1
-   },
-   {
-    "state": "AI Validation Running",
-    "action": "REJECT",
-    "next_state": "Rejected by AI",
-    "allowed": "System Manager",
-    "allow_self_approval": 1
-   },
-   {
-    "state": "AI Validation Running",
-    "action": "REJECT",
-    "next_state": "Rejected by AI",
     "allowed": "Accounts Manager",
     "allow_self_approval": 1
    },
